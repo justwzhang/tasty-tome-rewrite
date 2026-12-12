@@ -5,7 +5,7 @@ export const authentikAuthConfig: AuthConfig = {
   redirectUri: window.location.origin,
   clientId: 'iC2yMcuFrcx44gNjYwsks1ySoojlWwqX7TSK3nRb',
   responseType: 'code',
-  scope: 'openid profile email offline_access',
+  scope: 'openid profile email',
   requireHttps: true,
   strictDiscoveryDocumentValidation: false
 };

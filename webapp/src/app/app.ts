@@ -7,10 +7,12 @@ import { AuthService } from './core/auth/auth-servce';
   selector: 'app-root',
   imports: [RouterOutlet],
   template: `
-    <button (click)="login()">Login</button>
+  <div class="flex flex-row gap-5">
+    <button (click)="login()">login</button>
     <button (click)="logout()">Logout</button>
     <button (click)="test()">Test</button>
     <router-outlet></router-outlet>
+    </div>
   `,
 })
 export class App {
@@ -22,6 +24,7 @@ export class App {
   }
 
   login() {
+    console.log("login")
     this.oidc.login();
   }
 

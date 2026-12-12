@@ -17,8 +17,19 @@ export class AuthService {
     readonly http = inject(HttpClient);
     readonly currentUser = signal<CurrentUser | null>(null);
 
+    constructor() {
+    this.oauthService.events.subscribe((event) => {
+        if (event.type === 'token_expires') {
+            this.currentUser.set(null);
+            // this.oauthService.initLoginFlow();
+        }
+    });
+}
+
     login(): void {
+        console.log("outside")
         if (!this.oauthService.hasValidAccessToken()) {
+            console.log("inside")
             this.oauthService.initLoginFlow();
         }
     }
@@ -49,17 +60,18 @@ export class AuthService {
     test(): void {
 
         const token = this.getAccessToken();
-        
+        console.log(this.currentUser());
         if (token) {
             console.log('access token:', token);
             console.log('id token:', this.oauthService.getIdToken());
             console.log('user info:', this.oauthService.getIdentityClaims());
-            this.http.get('http://localhost:8080/user/test', {
-                headers: { Authorization: `Bearer ${token}`, responseType: 'text' }
-            }).subscribe({
-                next: (value) => console.log(value),
-                error: (err) => console.error(err)
-            });
+            
+            // this.http.get('http://localhost:8080/user/me', {
+            //     headers: { Authorization: `Bearer ${token}`, responseType: 'text' }
+            // }).subscribe({
+            //     next: (value) => console.log(value),
+            //     error: (err) => console.error(err)
+            // });
         } else {
             console.log('No valid access token available');
         }
@@ -67,9 +79,10 @@ export class AuthService {
     getAccessToken(): string | null {
         if (this.oauthService.hasValidAccessToken()) {
             return this.oauthService.getAccessToken();
-        } else{
-            this.login();
-        }
+        } 
+        // else{
+        //     this.oauthService.initLoginFlow();
+        // }
         return null;
     }
 }

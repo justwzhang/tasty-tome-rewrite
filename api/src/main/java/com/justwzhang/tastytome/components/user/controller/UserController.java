@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.justwzhang.tastytome.components.user.model.User;
+import com.justwzhang.tastytome.components.user.service.CurrentUserService;
 import com.justwzhang.tastytome.components.user.service.UserService;
 
 @RestController
@@ -14,9 +15,10 @@ import com.justwzhang.tastytome.components.user.service.UserService;
 public class UserController {
 
     private final UserService userService;
-
-    public UserController(UserService userService) {
+    private final CurrentUserService currentUserService;
+    public UserController(UserService userService, CurrentUserService currentUserService) {
         this.userService = userService;
+        this.currentUserService = currentUserService;
     }
 
     @RequestMapping("/test")
@@ -25,6 +27,6 @@ public class UserController {
     }
     @GetMapping("/me")
     public User me(@AuthenticationPrincipal Jwt jwt) {
-        return userService.getOrCreateCurrentUser(jwt);
+        return currentUserService.get();
     }
 }
