@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:tasty-tome": "node dist/tasty-tome/server/server.mjs"
+    "serve:ssr:tasty-tome": "node dist/tasty-tome/server/server.mjs",
+    "update-api": "java -jar tools/openapi-generator-cli.jar generate -i http://localhost:8080/v3/api-docs -g typescript-fetch -o src/app/core/api/generated && node scripts/postprocess-generated.mjs"
   },
   "private": true,
   "packageManager": "npm@11.1.0",

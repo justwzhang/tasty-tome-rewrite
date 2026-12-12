@@ -44,3 +44,6 @@ __screenshots__/
 Thumbs.db
 
 .env.local
+
+# OpenAPI generator tooling (build-time jar, not source)
+/tools/

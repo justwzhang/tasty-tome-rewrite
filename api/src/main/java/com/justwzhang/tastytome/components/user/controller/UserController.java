@@ -21,10 +21,6 @@ public class UserController {
         this.currentUserService = currentUserService;
     }
 
-    @RequestMapping("/test")
-    public String test(){
-        return "Hello World user";
-    }
     @GetMapping("/me")
     public User me(@AuthenticationPrincipal Jwt jwt) {
         return currentUserService.get();
