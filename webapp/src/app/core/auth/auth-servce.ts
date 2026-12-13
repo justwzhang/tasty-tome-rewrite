@@ -1,88 +1,80 @@
-import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { inject, Injectable, signal } from "@angular/core"
+import { inject, Injectable, resource, signal } from "@angular/core"
 import { OAuthService } from "angular-oauth2-oidc"
-
-export interface CurrentUser {
-    userId: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-}
+import { Configuration, UserControllerApi } from "../api/generated";
+import { User } from "../api/generated/models/User";
 
 @Injectable({
     providedIn:'root'
 })
 export class AuthService {
     readonly oauthService = inject(OAuthService);
-    readonly http = inject(HttpClient);
-    readonly currentUser = signal<CurrentUser | null>(null);
+    readonly token = signal<string | null>(this.oauthService.getAccessToken());
+    readonly currentUserResource = resource({
+        params: () => this.token(),
+        loader: async ({ params: token }) => {
+            if (!token) return null;
+            const api = new UserControllerApi(new Configuration({
+                headers: { Authorization: `Bearer ${token}` },
+            }));
+            return await api.me();
+        },
+    });
 
     constructor() {
     this.oauthService.events.subscribe((event) => {
+        this.token.set(this.oauthService.getAccessToken());
         if (event.type === 'token_expires') {
-            this.currentUser.set(null);
-            // this.oauthService.initLoginFlow();
+            this.currentUserResource.set(null);
+        }
+        if (event.type === 'silent_refresh_error' || event.type === 'token_error') {
+            this.oauthService.initLoginFlow();
         }
     });
 }
 
-    login(): void {
-        console.log("outside")
+    async login() {
         if (!this.oauthService.hasValidAccessToken()) {
-            console.log("inside")
-            this.oauthService.initLoginFlow();
+            await this.oauthService.initLoginFlow();
+            this.loadCurrentUser();
         }
     }
 
     logout(): void {
-        this.currentUser.set(null);
+        this.currentUserResource.set(null);
         this.oauthService.logOut();
     }
 
     loadCurrentUser(): void {
-        const token = this.getAccessToken();
-        if (!token) {
-            this.currentUser.set(null);
-            return;
-        }
-
-        const headers = { Authorization: `Bearer ${token}` };
-
-        this.http.get<CurrentUser>('http://localhost:8080/user/me', { headers }).subscribe({
-            next: user => this.currentUser.set(user),
-            error: (error: HttpErrorResponse) => {
-                console.error('Failed to load current user', error.status, error.error);
-                this.currentUser.set(null);
-            }
-        });
+        this.currentUserResource.reload();
     }
 
+
+    getAccessToken(): string | null {
+        if (this.oauthService.hasValidAccessToken()) {
+            this.token.set(this.oauthService.getAccessToken());
+            return this.token();
+        } else{
+            this.token.set(null);
+        }
+        return null;
+    }
+
+    /**
+     * this is test code
+     */
     test(): void {
 
         const token = this.getAccessToken();
-        console.log(this.currentUser());
+        
+        console.log(this.currentUserResource.value());
         if (token) {
             console.log('access token:', token);
             console.log('id token:', this.oauthService.getIdToken());
             console.log('user info:', this.oauthService.getIdentityClaims());
             
-            // this.http.get('http://localhost:8080/user/me', {
-            //     headers: { Authorization: `Bearer ${token}`, responseType: 'text' }
-            // }).subscribe({
-            //     next: (value) => console.log(value),
-            //     error: (err) => console.error(err)
-            // });
         } else {
             console.log('No valid access token available');
         }
     }
-    getAccessToken(): string | null {
-        if (this.oauthService.hasValidAccessToken()) {
-            return this.oauthService.getAccessToken();
-        } 
-        // else{
-        //     this.oauthService.initLoginFlow();
-        // }
-        return null;
-    }
+    
 }

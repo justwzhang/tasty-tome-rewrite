@@ -11,12 +11,13 @@ import { AuthService } from './core/auth/auth-servce';
     <button (click)="login()">login</button>
     <button (click)="logout()">Logout</button>
     <button (click)="test()">Test</button>
+  <button>{{oidc.currentUserResource.value()}}</button>
     <router-outlet></router-outlet>
     </div>
   `,
 })
 export class App {
-  private readonly oidc = inject(AuthService);
+  readonly oidc = inject(AuthService);
   
   constructor() {
     // const isAuthenticated = this.oidc.getAccessToken();
