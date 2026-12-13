@@ -8,11 +8,11 @@ import { User } from "../api/generated/models/User";
 })
 export class AuthService {
     readonly oauthService = inject(OAuthService);
-    readonly token = signal<string | null>(this.oauthService.getAccessToken());
+    readonly token = signal<string | null>(this.oauthService.hasValidAccessToken() ? this.oauthService.getAccessToken() : null);
     readonly currentUserResource = resource({
         params: () => this.token(),
         loader: async ({ params: token }) => {
-            if (!token) return null;
+            if (!token || !this.oauthService.hasValidAccessToken()) return null;
             const api = new UserControllerApi(new Configuration({
                 headers: { Authorization: `Bearer ${token}` },
             }));
@@ -21,16 +21,16 @@ export class AuthService {
     });
 
     constructor() {
-    this.oauthService.events.subscribe((event) => {
-        this.token.set(this.oauthService.getAccessToken());
-        if (event.type === 'token_expires') {
-            this.currentUserResource.set(null);
-        }
-        if (event.type === 'silent_refresh_error' || event.type === 'token_error') {
-            this.oauthService.initLoginFlow();
-        }
-    });
-}
+        this.oauthService.events.subscribe((event) => {
+            this.token.set(this.oauthService.hasValidAccessToken() ? this.oauthService.getAccessToken() : null);
+            if (event.type === 'token_expires') {
+                // do smthing if needed
+            }
+            if (event.type === 'silent_refresh_error' || event.type === 'token_error') {
+                this.oauthService.initLoginFlow();
+            }
+        });
+    }
 
     async login() {
         if (!this.oauthService.hasValidAccessToken()) {
@@ -49,14 +49,9 @@ export class AuthService {
     }
 
 
-    getAccessToken(): string | null {
-        if (this.oauthService.hasValidAccessToken()) {
-            this.token.set(this.oauthService.getAccessToken());
-            return this.token();
-        } else{
-            this.token.set(null);
-        }
-        return null;
+    getAndSetAccessToken(): string | null {
+        this.token.set(this.oauthService.hasValidAccessToken() ? this.oauthService.getAccessToken() : null)
+        return this.oauthService.hasValidAccessToken() ? this.oauthService.getAccessToken() : null;
     }
 
     /**
@@ -64,7 +59,7 @@ export class AuthService {
      */
     test(): void {
 
-        const token = this.getAccessToken();
+        const token = this.getAndSetAccessToken();
         
         console.log(this.currentUserResource.value());
         if (token) {

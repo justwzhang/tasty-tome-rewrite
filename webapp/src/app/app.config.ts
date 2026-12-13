@@ -15,7 +15,7 @@ export const appConfig: ApplicationConfig = {
       (req, next)=>{
         const authService = inject(AuthService);
 
-        const token = authService.getAccessToken();
+        const token = authService.getAndSetAccessToken();
         if (!token) return next(req);
 
         const cloned = req.clone({
