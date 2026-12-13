@@ -1,7 +1,7 @@
 import { inject, Injectable, resource, signal } from "@angular/core"
 import { OAuthService } from "angular-oauth2-oidc"
-import { Configuration, UserControllerApi } from "../api/generated";
-import { User } from "../api/generated/models/User";
+import { Configuration, UserControllerApi } from "@webapp/generated";
+import { User } from "@webapp/generated/models/User";
 
 @Injectable({
     providedIn:'root'
