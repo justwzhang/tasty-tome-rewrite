@@ -11,9 +11,9 @@ import { QuiltButton } from '@justwzhang/quilt-ui';   // not 'quilt-ui'
     <button (click)="login()">login</button>
     <button (click)="logout()">Logout</button>
     <button (click)="test()">Test</button>
-    <q-button severity="primary" (click)="testClick()">Test</q-button>
+    <q-button severity="primary" (click)="testClick()">test</q-button>
     <q-button severity="secondary" (click)="testClick()">Test</q-button>
-    <q-button severity="success" (click)="testClick()">Test</q-button>
+    <q-button severity="success" (click)="testClick()">Submit</q-button>
     <q-button severity="info" (click)="testClick()">Test</q-button>
     <q-button severity="warning" (click)="testClick()">Test</q-button>
     <q-button severity="help" (click)="testClick()">Test</q-button>
